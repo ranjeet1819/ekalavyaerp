@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ekalavya Classes ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Cinzel:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root { --primary: #1a4f78; --accent: #d35400; --bg: #f4f7f6; }
+    body { background: var(--bg); font-family: 'Poppins', sans-serif; }
+    
+    /* SIDEBAR */
+    .sidebar { background: linear-gradient(180deg, #1a4f78 0%, #0d2b45 100%); color: white; min-height: 100vh; padding: 20px; }
+    .brand-logo { width: 100px; height: 100px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.2); margin: 0 auto 15px; display: block; object-fit: cover; background-color: white; }
+    .nav-btn { width: 100%; text-align: left; margin-bottom: 8px; color: rgba(255,255,255,0.8); background: transparent; border: none; padding: 12px; border-radius: 8px; transition: 0.3s; }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.2); color: white; padding-left: 20px; }
+    .hidden { display: none !important; }
+    .card { border: none; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+    /* PREVIEW CONTAINER */
+    .preview-bg { 
+      background: #555; padding: 30px; border-radius: 10px; 
+      display: flex; justify-content: center; align-items: center; 
+      min-height: 500px; overflow: auto; 
+    }
+
+    /* PRINT STYLES */
+    .paper-slip, .paper-half, .paper-cert, .id-card { background: white !important; box-sizing: border-box; position: relative; -webkit-print-color-adjust: exact; }
+    
+    .paper-slip { width: 210mm; min-height: 297mm; padding: 40px; border: 1px solid #ccc; }
+    .paper-half { width: 210mm; height: 148mm; padding: 30px; border: 1px solid #ccc; }
+    
+    .paper-cert { width: 297mm; height: 210mm; padding: 10px; border: 1px solid #ccc; overflow: hidden; }
+    .cert-frame { border: 15px solid var(--primary); height: 100%; padding: 5px; box-sizing: border-box; }
+    .cert-border { border: 4px solid var(--accent); height: 100%; padding: 30px; text-align: center; position: relative; box-sizing: border-box; }
+
+    .id-card { width: 86mm; height: 54mm; border: 1px solid #333; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: auto; overflow: hidden; }
+
+    /* Watermark Style */
+    .watermark { 
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); 
+        font-size: 60px; color: rgba(0,0,0,0.08) !important; font-weight: bold; pointer-events: none; width: 100%; text-align: center; white-space: nowrap;
+        font-family: 'Cinzel', serif;
+    }
+    .btn-wa { background: #25D366; color: white; font-weight: bold; border: none; }
+    .btn-wa:hover { background: #128C7E; color: white; }
+
+    /* PRINT OVERLAY */
+    #print-overlay { display: none; }
+    @media print {
+        body > * { display: none !important; }
+        #print-overlay { display: block !important; position: absolute; top: 0; left: 0; width: 100%; z-index: 9999; }
+        #print-overlay * { visibility: visible !important; }
+        #print-overlay .d-flex { display: flex !important; }
+        #print-overlay .row { display: flex !important; flex-wrap: wrap; }
+        #print-overlay .col-9 { width: 75% !important; } #print-overlay .col-3 { width: 25% !important; }
+        #print-overlay .col-6 { width: 50% !important; } #print-overlay .col-4 { width: 33.33% !important; }
+        .paper-slip, .paper-cert, .paper-half, .id-card { margin: 0 auto !important; box-shadow: none !important; border: 1px solid #ddd !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="print-overlay"></div>
+
+<div class="container-fluid">
+  <div class="row">
+    
+    <div class="col-md-2 sidebar no-print">
+      <img src="LOGO.jpg" class="brand-logo">
+      <div class="text-center mb-4">
+        <h5 class="fw-bold m-0">EKALAVYA</h5>
+        <small class="text-light">Classes & Inst.</small>
+      </div>
+      <button class="nav-btn active" onclick="show('reg', this)"><i class="bi bi-person-plus"></i> Admission</button>
+      <button class="nav-btn" onclick="show('pay', this)"><i class="bi bi-wallet"></i> Fee & Receipt</button>
+      <button class="nav-btn" onclick="show('dues', this)"><i class="bi bi-bell"></i> Monthly Dues</button>
+      <button class="nav-btn" onclick="show('cert', this)"><i class="bi bi-award"></i> Certificate</button>
+      <button class="nav-btn" onclick="show('idcard', this)"><i class="bi bi-person-badge"></i> ID Card</button>
+      <button class="nav-btn" onclick="show('notice', this)"><i class="bi bi-whatsapp"></i> Manual Notice</button>
+      <a href="attendance.html" class="nav-btn" style="text-decoration: none; display: block;">
+  <i class="bi bi-calendar-check"></i> Attendance System
+</a>
+    </div>
+
+    <div class="col-md-10 p-4">
+
+      <div id="reg" class="section">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="card p-4">
+              <h4 class="text-primary">Admission</h4>
+              <div class="input-group mb-2">
+                <input type="text" id="rId" class="form-control fw-bold text-danger" placeholder="Student ID" oninput="liveReg()">
+                <button class="btn btn-outline-secondary" onclick="generateId()">Auto</button>
+              </div>
+              <input type="text" id="rName" class="form-control mb-2" placeholder="Name" oninput="liveReg()">
+              <input type="text" id="rFname" class="form-control mb-2" placeholder="Father Name" oninput="liveReg()">
+              <input type="number" id="rPhone" class="form-control mb-2" placeholder="Mobile" oninput="liveReg()">
+              <select id="rCourse" class="form-control mb-2" onchange="liveReg()">
+                <option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12 sci</option><option>Class 12 arts</option>
+                <option>ADCA</option><option>COMPITION</option><option>DCA</option>
+              </select>
+              <input type="number" id="rFee" class="form-control mb-2" placeholder="Total Fee" oninput="liveReg()">
+              <input type="file" id="rPhoto" class="form-control mb-3" onchange="previewImg(this)">
+              <div class="d-grid gap-2">
+                <button onclick="register()" id="regBtn" class="btn btn-primary fw-bold">Register</button>
+                <button onclick="sendWaReg()" class="btn btn-wa hidden" id="waRegBtn"><i class="bi bi-whatsapp"></i> WhatsApp Welcome</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="preview-bg">
+              <div class="paper-slip" id="regSlipDesign">
+                <div class="watermark">EKALAVYA CLASSES</div>
+                <div class="d-flex align-items-center border-bottom pb-3 mb-3">
+                  <img src="LOGO.jpg" width="100">
+                  <div class="ms-3">
+                    <h2 class="m-0" style="font-family:'Cinzel'; color:var(--primary); font-weight:bold;">EKALAVYA CLASSES</h2>
+                    <small class="fw-bold">Chakoli (Near Shiv Mandir), Mahua, Vaishali | 7492063782</small>
+                  </div>
+                </div>
+                <h4 class="text-center text-uppercase text-decoration-underline mb-4">Admission Confirmation Slip</h4>
+                <div class="row">
+                  <div class="col-9 fs-5" style="line-height: 2;">
+                    <div class="border-bottom">Reg ID: <strong id="vId" class="text-danger">...</strong></div>
+                    <div class="border-bottom">Name: <strong id="vName">...</strong></div>
+                    <div class="border-bottom">Father: <span id="vFname">...</span></div>
+                    <div class="border-bottom">Course: <strong id="vCourse">...</strong></div>
+                    <div class="border-bottom">Mobile: <span id="vPhone">...</span></div>
+                    <div class="border-bottom">Total Fee Agreed: <strong>₹<span id="vFee">0</span></strong></div>
+                  </div>
+                  <div class="col-3 text-center">
+                    <img id="vPhoto" src="https://via.placeholder.com/150" style="width:120px; height:140px; border:2px solid #333; object-fit:cover;">
+                    <br><small>Student Sign</small>
+                  </div>
+                </div>
+                <div class="mt-5 pt-5 d-flex justify-content-between align-items-end">
+                  <div><small><strong>Note:</strong> Fees once paid is non-refundable.</small></div>
+                  <div class="text-center">_______________________<br><strong>Ranjeet Kumar</strong><br>Director</div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex mt-2">
+              <button onclick="printDesign('regSlipDesign', 'portrait')" class="btn btn-dark w-50 me-2">Print</button>
+              <button onclick="downloadDesign('regSlipDesign', 'Admission')" class="btn btn-secondary w-50">Download</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pay" class="section hidden">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="card p-4">
+              <h4>Fee Collection</h4>
+              <input type="text" id="pId" class="form-control mb-3" placeholder="Student ID" oninput="livePay()">
+              <input type="number" id="pAmt" class="form-control mb-3" placeholder="Amount" oninput="livePay()">
+              <div class="d-grid gap-2">
+                <button onclick="payFee()" class="btn btn-success fw-bold">Submit Payment</button>
+                <button onclick="sendWaPay()" class="btn btn-wa hidden" id="waPayBtn"><i class="bi bi-whatsapp"></i> WhatsApp Receipt</button>
+              </div>
+              <input type="hidden" id="pPhone"><input type="hidden" id="pName">
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="preview-bg">
+              <div class="paper-half" id="paySlipDesign">
+                <div class="watermark">EKALAVYA CLASSES</div>
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                  <div class="d-flex align-items-center">
+                    <img src="LOGO.jpg" width="80" class="me-2">
+                    <div><h3 class="m-0" style="font-family:'Cinzel';">EKALAVYA CLASSES</h3><small>Chakoli, Mahua,Vaishali</small></div>
+                  </div>
+                  <div class="text-end"><h4 class="bg-dark text-white px-3 py-1">FEE RECEIPT</h4></div>
+                </div>
+                <div class="row mt-3">
+                  <div class="col-6">Receipt No: <strong id="vpTxn">PENDING</strong></div>
+                  <div class="col-6 text-end">Date: <span id="vpDate">--/--/--</span></div>
+                </div>
+                <hr class="my-2">
+                <div class="fs-5">Received from ID: <strong id="vpId">...</strong></div>
+                <div class="d-flex justify-content-between align-items-center bg-light p-3 border rounded mt-3">
+                  <span class="fs-4">Paid Amount:</span><span class="fs-2 fw-bold text-success">₹<span id="vpAmt">0</span></span>
+                </div>
+                <div class="d-flex justify-content-between mt-4 align-items-end">
+                  <div class="text-danger fw-bold fs-5">Due Balance: ₹<span id="vpDue">...</span></div>
+                  <div class="text-center">Authorized Signatory</div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex mt-2">
+              <button onclick="printDesign('paySlipDesign', 'portrait')" class="btn btn-dark w-50 me-2">Print</button>
+              <button onclick="downloadDesign('paySlipDesign', 'Receipt')" class="btn btn-secondary w-50">Download</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dues" class="section hidden">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+             <h3 class="text-danger fw-bold">Monthly Dues Reminder</h3>
+             <button onclick="loadDefaulters()" class="btn btn-warning fw-bold"><i class="bi bi-arrow-clockwise"></i> Refresh List</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead class="table-dark">
+                <tr><th>ID</th><th>Name</th><th>Phone</th><th>Due Amount</th><th>Action</th></tr>
+              </thead>
+              <tbody id="duesTableBody">
+                <tr><td colspan="5" class="text-center">Click Refresh to load data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="cert" class="section hidden">
+        <div class="row">
+          <div class="col-md-3 no-print">
+            <div class="card p-3">
+              <h4>Certificate</h4>
+              <input type="text" id="cId" class="form-control mb-2" placeholder="Student ID">
+              <button onclick="fetchCert()" class="btn btn-primary w-100 mb-2">Fetch</button>
+              <hr>
+              <label class="fw-bold">Certificate Type:</label>
+              <select id="certType" class="form-control mb-2" onchange="certPreview()">
+                 <option value="academic">Academic (Course)</option>
+                 <option value="function">Function (Award)</option>
+              </select>
+              <input type="text" id="cNameInput" class="form-control mb-1" placeholder="Name" oninput="certPreview()">
+              <input type="text" id="cCourseInput" class="form-control mb-1" placeholder="Course/Reason" oninput="certPreview()">
+            </div>
+          </div>
+          <div class="col-md-9">
+            <div class="preview-bg" style="background:#444;">
+              <div class="paper-cert" id="printCert">
+                <div class="cert-frame">
+                  <div class="cert-border">
+                    <div class="watermark">EKALAVYA CLASSES</div>
+                    <img src="LOGO.jpg" width="120" style="border-radius:50%; border:2px solid var(--accent);">
+                    <h1 class="mt-1" style="font-family:'Cinzel'; color:var(--primary); font-size:50px; font-weight:bold;">EKALAVYA CLASSES</h1>
+                    <p style="letter-spacing:4px; color:#555; font-size:18px;">CHAKOLI, MAHUA, VAISHALI</p>
+                    <hr style="width:50%; margin:20px auto; border-top:3px solid var(--accent);">
+                    
+                    <h2 id="certMainTitle" class="mt-3" style="font-family:'Cinzel'; color:#333; font-size:32px;">CERTIFICATE OF COMPLETION</h2>
+                    <p id="certSubTitle" class="mt-3 fs-4">This certificate is proudly presented to</p>
+                    
+                    <h1 id="certName" style="font-family:'Great Vibes'; font-size:80px; color:#000; border-bottom:3px solid var(--accent); display:inline-block; min-width:400px; padding:0 20px;">Student Name</h1>
+                    
+                    <p id="certReasonTitle" class="mt-3 fs-4">For successfully completing the course</p>
+                    <h2 id="certCourse" style="color:var(--primary); font-weight:bold; font-family:'Cinzel'; font-size:35px;">COURSE NAME</h2>
+                    
+                    <div class="row mt-5 px-5 align-items-end">
+                      <div class="col-4 text-start"><p class="fs-5">Date: <span id="certDate"></span></p></div>
+                      <div class="col-4"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Signature_sample.svg/1200px-Signature_sample.svg.png" width="150" style="opacity:0.6"></div>
+                      <div class="col-4 text-end">
+                        <strong style="color:var(--primary); font: size 25px;margin: right 20px;">Director</strong><br>
+                        <strong style="color:var(--primary); font-size:20px;">Ranjeet Kumar(IIT Patna)</strong><br>
+                        <span style="font-size:14px; font-weight:bold;"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex mt-2">
+              <button onclick="printDesign('printCert', 'landscape')" class="btn btn-danger w-50 me-2">Print</button>
+              <button onclick="downloadDesign('printCert', 'Certificate')" class="btn btn-success w-50">Download</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="idcard" class="section hidden">
+        <div class="row">
+          <div class="col-md-4"><div class="card p-4"><h4>ID Card</h4><input type="text" id="idCardInput" class="form-control mb-3" placeholder="ID"><button onclick="fetchForIDCard()" class="btn btn-info w-100 fw-bold text-white">Generate</button></div></div>
+          <div class="col-md-8">
+             <div class="preview-bg"><div class="id-card" id="printIDCard">
+                 <div style="width:100%; background:var(--primary); color:white; padding:5px; text-align:center; font-weight:bold;">EKALAVYA CLASSES</div>
+                 <div class="d-flex align-items-center justify-content-center h-100">
+                    <img id="cardPhoto" src="https://via.placeholder.com/80" style="width:80px; height:100px; border:1px solid #333; margin-right:15px; object-fit:cover;">
+                    <div style="text-align:left; line-height:1.2;">
+                       <strong style="color:var(--primary); font-size:16px;" id="cardName">NAME</strong><br>
+                       <span style="font-size:12px;">Course: <span id="cardCourse">...</span></span><br>
+                       <span style="font-size:12px;">ID: <span id="cardId" class="text-danger">...</span></span><br>
+                       <span style="font-size:12px;">Mob: <span id="cardPhone">...</span></span>
+                    </div>
+                 </div>
+                 <div style="width:100%; background:var(--accent); color:white; padding:2px; text-align:center; font-size:10px;">Chakoli, Mahua | 7492063782</div>
+             </div></div>
+             <div class="d-flex mt-3"><button onclick="printDesign('printIDCard', 'portrait')" class="btn btn-outline-primary w-50 me-2">Print</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="notice" class="section hidden">
+        <div class="card p-4 mx-auto" style="max-width: 600px;">
+          <h4 class="text-success"><i class="bi bi-whatsapp"></i> Manual Notice</h4>
+          <input type="number" id="nPhone" class="form-control mb-3" placeholder="Phone">
+          <textarea id="nMsg" class="form-control mb-3" rows="4"></textarea>
+          <button onclick="sendManualWa()" class="btn btn-wa w-100 fw-bold">Send</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 👇 YAHAN APNA WEB APP URL PASTE KAREIN 👇
+  const API_URL = "https://script.google.com/macros/s/AKfycbzhmg7O53kPssVhddWZRyYWkdn1w_V99Zmtmbymwugmgc6GghlfhfLA58TiUjsDY7j-rQ/exec"; 
+  // ==========================================
+
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    
+    const d = new Date().toLocaleDateString();
+    document.getElementById('vpDate').innerText = d;
+    document.getElementById('certDate').innerText = d;
+  }
+
+  // --- LOGIC FUNCTIONS ---
+  function generateId() { document.getElementById('rId').value = 'EK' + Math.floor(Math.random()*9000+1000); liveReg(); }
+  function liveReg() {
+    document.getElementById('vId').innerText = document.getElementById('rId').value || "...";
+    document.getElementById('vName').innerText = document.getElementById('rName').value || "...";
+    document.getElementById('vFname').innerText = document.getElementById('rFname').value || "...";
+    document.getElementById('vPhone').innerText = document.getElementById('rPhone').value || "...";
+    document.getElementById('vCourse').innerText = document.getElementById('rCourse').value;
+    document.getElementById('vFee').innerText = document.getElementById('rFee').value || "0";
+  }
+  function previewImg(input) {
+    if (input.files && input.files[0]) {
+      var r = new FileReader();
+      r.onload = function(e) { document.getElementById('vPhoto').src = e.target.result; }
+      r.readAsDataURL(input.files[0]);
+    }
+  }
+  function livePay() {
+    document.getElementById('vpId').innerText = document.getElementById('pId').value || "...";
+    document.getElementById('vpAmt').innerText = document.getElementById('pAmt').value || "0";
+  }
+
+  function certPreview() {
+    const type = document.getElementById('certType').value;
+    const name = document.getElementById('cNameInput').value || "Student Name";
+    const course = document.getElementById('cCourseInput').value || "Course Name";
+    
+    document.getElementById('certName').innerText = name;
+    document.getElementById('certCourse').innerText = course;
+
+    if (type === 'academic') {
+        document.getElementById('certMainTitle').innerText = "CERTIFICATE OF COMPLETION";
+        document.getElementById('certSubTitle').innerText = "This certificate is proudly presented to";
+        document.getElementById('certReasonTitle').innerText = "For successfully completing the course";
+    } else {
+        document.getElementById('certMainTitle').innerText = "CERTIFICATE OF APPRECIATION";
+        document.getElementById('certSubTitle').innerText = "This award is presented to";
+        document.getElementById('certReasonTitle').innerText = "For outstanding performance/participation in";
+    }
+  }
+
+  // --- API CALLS ---
+  function register() {
+    const btn = document.getElementById('regBtn'); btn.disabled = true; btn.innerText = "Saving...";
+    const payload = {
+      action: 'register', id: document.getElementById('rId').value,
+      name: document.getElementById('rName').value, fname: document.getElementById('rFname').value,
+      phone: document.getElementById('rPhone').value, course: document.getElementById('rCourse').value,
+      fee: document.getElementById('rFee').value, image: ""
+    };
+    
+    const send = () => {
+      fetch(API_URL, { method: "POST", body: JSON.stringify(payload) }).then(res => res.json()).then(d => {
+        alert(d.message); 
+        if(d.status === 'success') {
+           document.getElementById('vId').innerText = d.id; 
+           document.getElementById('waRegBtn').classList.remove('hidden');
+           setTimeout(() => { sendWaReg(); }, 500); 
+        }
+        btn.disabled = false; btn.innerText = "Register";
+      });
+    };
+    const f = document.getElementById('rPhoto').files[0];
+    if (f) { const r = new FileReader(); r.onload = function() { payload.image = r.result.split(',')[1]; send(); }; r.readAsDataURL(f); } else { send(); }
+  }
+
+  function payFee() {
+    const data = { action: 'payment', stuId: document.getElementById('pId').value, amount: document.getElementById('pAmt').value };
+    fetch(API_URL, { method: "POST", body: JSON.stringify(data) }).then(r=>r.json()).then(d=>{
+      if(d.status==='success'){ 
+        document.getElementById('vpTxn').innerText = d.txn; 
+        document.getElementById('vpDue').innerText = d.due; 
+        document.getElementById('pPhone').value = d.phone; 
+        document.getElementById('pName').value = d.name;
+        document.getElementById('waPayBtn').classList.remove('hidden');
+        alert("Payment Success"); 
+        setTimeout(() => { sendWaPay(); }, 500); 
+      } else { alert(d.message); }
+    });
+  }
+
+  function fetchCert() {
+    const id = document.getElementById('cId').value;
+    fetchData(id, (d) => {
+      document.getElementById('cNameInput').value = d.name; 
+      document.getElementById('cCourseInput').value = d.course;
+      certPreview();
+    });
+  }
+
+  function loadDefaulters() {
+      const tbody = document.getElementById('duesTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+      
+      fetch(API_URL, { method: "POST", body: JSON.stringify({ action: 'getDuesList' }) })
+      .then(r => r.json())
+      .then(d => {
+          tbody.innerHTML = '';
+          if(d.status === 'success' && d.data.length > 0) {
+              d.data.forEach(stu => {
+                  const row = `<tr>
+                      <td>${stu.id}</td>
+                      <td>${stu.name}</td>
+                      <td>${stu.phone}</td>
+                      <td class="text-danger fw-bold">₹${stu.due}</td>
+                      <td>
+                        <button class="btn btn-sm btn-success" onclick="sendDueMsg('${stu.phone}', '${stu.name}', '${stu.due}')">
+                           <i class="bi bi-whatsapp"></i> Send Reminder
+                        </button>
+                      </td>
+                  </tr>`;
+                  tbody.innerHTML += row;
+              });
+          } else {
+              tbody.innerHTML = '<tr><td colspan="5" class="text-center">No Dues Pending!</td></tr>';
+          }
+      });
+  }
+
+  function sendDueMsg(phone, name, due) {
+      const msg = `Hello ${name}, your fees of Rs.${due} is pending at Ekalavya Classes. Please pay the dues to avoid late fines.`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function fetchData(id, cb) {
+    fetch(API_URL, { method: "POST", body: JSON.stringify({ action: 'getCertDetails', id: id }) })
+    .then(r => r.json()).then(d => { if(d.status==='error') alert("Not Found"); else cb(d); });
+  }
+
+  // --- WHATSAPP FUNCTIONS ---
+  function sendWaReg() {
+    const phone = document.getElementById('rPhone').value;
+    const name = document.getElementById('rName').value;
+    const msg = `Welcome ${name} to Ekalavya Classes! Admission Confirmed. RegID: ${document.getElementById('vId').innerText}.`;
+    if(phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  function sendWaPay() {
+    const phone = document.getElementById('pPhone').value;
+    const msg = `Payment of Rs.${document.getElementById('vpAmt').innerText} received. Due: Rs.${document.getElementById('vpDue').innerText}.`;
+    if(phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  function sendManualWa() {
+    const p = document.getElementById('nPhone').value;
+    const m = document.getElementById('nMsg').value;
+    window.open(`https://wa.me/${p}?text=${encodeURIComponent(m)}`, '_blank');
+  }
+
+  function fetchForIDCard() {
+    const id = document.getElementById('idCardInput').value;
+    fetchData(id, (d) => {
+      document.getElementById('cardName').innerText = d.name; document.getElementById('cardCourse').innerText = d.course;
+      document.getElementById('cardPhone').innerText = d.phone; document.getElementById('cardId').innerText = id;
+      if(d.photo) document.getElementById('cardPhoto').src = d.photo;
+    });
+  }
+
+  // --- PRINT FUNCTION ---
+  function printDesign(divId, orientation) {
+    const content = document.getElementById(divId);
+    const overlay = document.getElementById('print-overlay');
+    overlay.innerHTML = '';
+    const clone = content.cloneNode(true);
+    overlay.appendChild(clone);
+    const style = document.createElement('style');
+    style.innerHTML = `@page { size: ${orientation}; margin: 0; }`;
+    overlay.appendChild(style);
+    window.print();
+    overlay.innerHTML = '';
+  }
+
+  function downloadDesign(divId, filename) {
+    const element = document.getElementById(divId);
+    html2canvas(element, { scale: 3, useCORS: true }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = filename + '.jpg';
+      link.href = canvas.toDataURL('image/jpeg', 1.0);
+      link.click();
+    });
+  }
+
+  show('reg');
+</script>
+
+</body>
+</html>
